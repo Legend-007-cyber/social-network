@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ../social-network/backend
+      dockerfile: Dockerfile
+    container_name: social-network-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - backend-data:/app
+    restart: unless-stopped
+    networks:
+      - social-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Empty = use nginx proxy (correct for Docker)
+        - VITE_API_URL=
+    container_name: social-network-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - social-network
+
+volumes:
+  backend-data:
+
+networks:
+  social-network:
+    driver: bridge
